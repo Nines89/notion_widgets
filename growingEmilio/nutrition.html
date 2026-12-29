@@ -120,6 +120,23 @@
         maximumFractionDigits: 0
     });
 
+    function movingAverage(values, windowSize = 7) {
+        return values.map((_, index) => {
+            if (index < windowSize - 1) return null;
+            const window = values.slice(index - windowSize + 1, index + 1);
+            if (window.some(value => value === null || !Number.isFinite(value))) return null;
+            return window.reduce((sum, value) => sum + value, 0) / windowSize;
+        });
+    }
+
+    const total = data.integration.map((value, index) =>
+        value === null || data.maternal[index] === null
+            ? null
+            : value + data.maternal[index]
+    );
+    const totalAverage = movingAverage(total);
+    const maternalAverage = movingAverage(data.maternal);
+
     const chart = new Chart(document.getElementById('nutritionChart'), {
 
         type: 'bar',
@@ -143,6 +160,33 @@
                     backgroundColor: '#e67e22',
                     borderRadius: {topLeft: 5, topRight: 5},
                     stack: 'consumato'
+                },
+
+                {
+                    type: 'line',
+                    label: 'Media 7 gg · totale',
+                    data: [],
+                    borderColor: '#263445',
+                    backgroundColor: '#263445',
+                    borderWidth: 2.5,
+                    pointRadius: 0,
+                    pointHitRadius: 8,
+                    tension: 0.25,
+                    spanGaps: false
+                },
+
+                {
+                    type: 'line',
+                    label: 'Media 7 gg · latte materno',
+                    data: [],
+                    borderColor: '#27ae60',
+                    backgroundColor: '#27ae60',
+                    borderWidth: 2,
+                    borderDash: [6, 4],
+                    pointRadius: 0,
+                    pointHitRadius: 8,
+                    tension: 0.25,
+                    spanGaps: false
                 }
 
             ]
@@ -195,6 +239,9 @@
                                 const percentage = data.integration_percentages[visibleIndices[context.dataIndex]];
                                 return 'Integrazione: ' + quantity +
                                     (percentage === null ? '' : ', ' + percentage + '%');
+                            }
+                            if (context.dataset.type === 'line') {
+                                return context.dataset.label + ': ' + quantity;
                             }
                             return context.dataset.label + ': ' + quantity;
                         }
@@ -259,6 +306,8 @@
         chart.data.labels = visibleIndices.map(index => data.labels[index]);
         chart.data.datasets[0].data = visibleIndices.map(index => data.integration[index]);
         chart.data.datasets[1].data = visibleIndices.map(index => data.maternal[index]);
+        chart.data.datasets[2].data = visibleIndices.map(index => totalAverage[index]);
+        chart.data.datasets[3].data = visibleIndices.map(index => maternalAverage[index]);
         chart.update();
 
         document.querySelectorAll('.range-filter button').forEach(button => {
