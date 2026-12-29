@@ -1,19 +1,12 @@
-
 <!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
     <title>Monitoraggio peso</title>
-
     <style>
-        * {
-            box-sizing: border-box;
-        }
-
+        * { box-sizing: border-box; }
         body {
             font-family: Arial, sans-serif;
             background: #f4f6f9;
@@ -21,7 +14,6 @@
             padding: 30px 20px;
             color: #263445;
         }
-
         .chart-container {
             width: 100%;
             max-width: 1050px;
@@ -31,182 +23,109 @@
             border-radius: 16px;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
         }
-
-        .header {
-            margin-bottom: 25px;
-        }
-
+        .header { margin-bottom: 25px; }
         .header h2 {
             margin: 0 0 8px;
             font-size: 23px;
             font-weight: 600;
         }
-
-        .header p {
-            margin: 0;
-            color: #8995a5;
-            font-size: 14px;
-        }
-
-        .chart-wrapper {
-            position: relative;
-            height: 430px;
-        }
-
+        .header p { margin: 0; color: #8995a5; font-size: 14px; }
+        .chart-wrapper { position: relative; height: 430px; }
         @media (max-width: 600px) {
-            body {
-                padding: 12px;
-            }
-
-            .chart-container {
-                padding: 16px;
-            }
-
-            .chart-wrapper {
-                height: 320px;
-            }
+            body { padding: 12px; }
+            .chart-container { padding: 16px; }
+            .chart-wrapper { height: 320px; }
         }
     </style>
 </head>
-
 <body>
-
 <div class="chart-container">
-
     <div class="header">
         <h2>Andamento del peso</h2>
         <p>Monitoraggio giornaliero e variazioni</p>
     </div>
-
     <div class="chart-wrapper">
         <canvas id="weightChart"></canvas>
     </div>
-
 </div>
-
 <script>
-    const data = {"labels": ["2026-11-14", "2026-11-15", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25"], "weights": [4010.0, 4040.0, 4070.0, 4180.0, 4210.0, 4240.0, 4270.0, 4300.0, 4330.0, 4360.0, 4390.0, 4420.0, 4450.0, 4480.0, 4510.0, 4540.0, 4650.0, 4680.0, 4710.0, 4740.0, 4770.0, 4800.0, 4830.0, 4860.0, 4890.0, 4920.0, 4950.0, 4980.0, 5010.0, 5040.0, 5070.0, 4930.0, 4960.0, 4990.0, 5020.0, 5050.0, 5080.0, 5110.0, 5140.0, 5320.0, 5350.0, 5380.0], "weight_deltas": [4010.0, null, null, 4180.0, null, null, null, null, null, null, null, null, null, null, null, null, 4650.0, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 4930.0, null, null, null, null, null, null, null, 5320.0, null, null]};
-
+    const data = {"labels": ["2026-11-14", "2026-11-15", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28"], "weights": [4010.0, 4040.0, 4070.0, 4180.0, 4210.0, 4240.0, 4270.0, 4300.0, 4330.0, 4360.0, 4390.0, 4420.0, 4450.0, 4480.0, 4510.0, 4540.0, 4650.0, 4680.0, 4710.0, 4740.0, 4770.0, 4800.0, 4830.0, 4860.0, 4890.0, 4920.0, 4950.0, 4980.0, 5010.0, 5040.0, 5070.0, 4930.0, 4960.0, 4990.0, 5020.0, 5050.0, 5080.0, 5110.0, 5140.0, 5320.0, 5350.0, 5380.0, 5410.0, 5440.0, 5470.0], "weight_deltas": [4010.0, null, null, 4180.0, null, null, null, null, null, null, null, null, null, null, null, null, 4650.0, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 4930.0, null, null, null, null, null, null, null, 5320.0, null, null, null, null, null]};
     const formatter = new Intl.NumberFormat('it-IT', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
     });
 
     new Chart(document.getElementById('weightChart'), {
-
         type: 'line',
-
         data: {
             labels: data.labels,
-
             datasets: [
-
                 {
                     label: 'Peso',
                     data: data.weights,
-
                     borderColor: '#3498db',
                     backgroundColor: 'rgba(52, 152, 219, 0.10)',
-
                     borderWidth: 2.5,
                     pointRadius: 2.5,
                     pointHoverRadius: 6,
-
                     pointBackgroundColor: '#3498db',
                     pointBorderColor: '#ffffff',
                     pointBorderWidth: 1.5,
-
                     tension: 0.3,
                     fill: true,
-
                     yAxisID: 'y'
                 },
-
                 {
                     label: 'Variazioni',
                     data: data.weight_deltas,
-
                     borderColor: '#e67e22',
                     backgroundColor: '#e67e22',
-
                     borderWidth: 3,
                     pointRadius: 5,
                     pointHoverRadius: 8,
-
                     pointBackgroundColor: '#e67e22',
                     pointBorderColor: '#ffffff',
                     pointBorderWidth: 2,
-
                     tension: 0,
                     spanGaps: true,
                     fill: false,
-
                     yAxisID: 'y'
                 }
-
             ]
         },
-
         options: {
-
             responsive: true,
             maintainAspectRatio: false,
-
-            interaction: {
-                mode: 'index',
-                intersect: false
-            },
-
+            interaction: { mode: 'index', intersect: false },
             plugins: {
-
                 legend: {
                     position: 'bottom',
-
                     labels: {
                         usePointStyle: true,
                         pointStyle: 'circle',
                         padding: 22,
                         color: '#596579',
-                        font: {
-                            size: 12
-                        }
+                        font: { size: 12 }
                     }
                 },
-
                 tooltip: {
-
                     backgroundColor: '#263445',
-                    titleFont: {
-                        size: 13
-                    },
-                    bodyFont: {
-                        size: 13
-                    },
+                    titleFont: { size: 13 },
+                    bodyFont: { size: 13 },
                     padding: 12,
                     cornerRadius: 8,
-
                     callbacks: {
-
                         label: function(context) {
                             if (context.raw === null) return null;
-
                             return context.dataset.label + ': ' +
-                                formatter.format(context.raw / 1000) +
-                                ' kg';
+                                formatter.format(context.raw / 1000) + ' kg';
                         }
-
                     }
                 }
-
             },
-
             scales: {
-
                 x: {
-                    grid: {
-                        display: false
-                    },
-
+                    grid: { display: false },
                     ticks: {
                         color: '#8995a5',
                         maxTicksLimit: 12,
@@ -214,40 +133,26 @@
                         minRotation: 0
                     }
                 },
-
                 y: {
-
                     type: 'linear',
                     position: 'left',
-
                     grace: '8%',
-
                     title: {
                         display: true,
                         text: 'Peso (kg)',
                         color: '#8995a5'
                     },
-
                     ticks: {
                         color: '#8995a5',
-
                         callback: function(value) {
                             return formatter.format(value / 1000);
                         }
                     },
-
-                    grid: {
-                        color: '#edf0f4',
-                        drawBorder: false
-                    }
+                    grid: { color: '#edf0f4', drawBorder: false }
                 }
-
             }
         }
-
     });
-
 </script>
-
 </body>
 </html>
