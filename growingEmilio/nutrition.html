@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <title>Monitoraggio nutrizione</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px 20px;
+            color: #263445;
+        }
+
+        .chart-container {
+            width: 100%;
+            max-width: 1050px;
+            margin: auto;
+            padding: 28px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .header h2 {
+            margin: 0 0 8px;
+            font-size: 23px;
+            font-weight: 600;
+        }
+
+        .header p {
+            margin: 0;
+            color: #8995a5;
+            font-size: 14px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 430px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .chart-container {
+                padding: 16px;
+            }
+
+            .chart-wrapper {
+                height: 320px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="chart-container">
+
+    <div class="header">
+        <h2>Alimentazione giornaliera</h2>
+        <p>Integrazione e latte materno stimato</p>
+    </div>
+
+    <div class="chart-wrapper">
+        <canvas id="nutritionChart"></canvas>
+    </div>
+
+</div>
+
+<script>
+    const data = {"labels": ["2026-11-14", "2026-11-15", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28"], "integration": [30.0, 520.0, 520.0, 570.0, 390.0, 460.0, 435.0, 415.0, 430.0, 565.0, 480.0, 435.0, 425.0, 430.0, 390.0, 330.0, 390.0, 510.0, 360.0, 360.0, 370.0, 360.0, 390.0, 390.0, 360.0, 390.0, 390.0, 390.0, 390.0, 390.0, 390.0, 420.0, 600.0, 600.0, 530.0, 510.0, 500.0, 250.0, 430.0, 515.0, 450.0, 570.0, 470.0, 510.0, 490.0], "maternal": [329.0, 340.0, 420.0, 345.0, 305.0, 355.0, 220.0, 305.0, 300.0, 260.0, 165.0, 255.0, 265.0, 360.0, 310.0, 195.0, 325.0, 190.0, 315.0, 265.0, 285.0, 380.0, 225.0, 245.0, 265.0, 315.0, 265.0, 350.0, 265.0, 225.0, 265.0, 345.0, 235.0, 275.0, 265.0, 285.0, 265.0, 220.0, 195.0, 395.0, 355.0, 260.0, 315.0, 285.0, 360.0], "integration_percentages": [8, 60, 55, 62, 56, 56, 66, 58, 59, 68, 74, 63, 62, 54, 56, 63, 55, 73, 53, 58, 56, 49, 63, 61, 58, 55, 60, 53, 60, 63, 60, 55, 72, 69, 67, 64, 65, 53, 69, 57, 56, 69, 60, 64, 58]};
+
+    const formatter = new Intl.NumberFormat('it-IT', {
+        maximumFractionDigits: 0
+    });
+
+    const integrationPercentLabels = {
+        id: 'integrationPercentLabels',
+        afterDatasetsDraw(chart) {
+            const {ctx, scales: {x, y}} = chart;
+            const integration = chart.data.datasets[0].data;
+            const maternal = chart.data.datasets[1].data;
+
+            ctx.save();
+            ctx.fillStyle = '#596579';
+            ctx.font = '600 11px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+
+            data.labels.forEach((_, index) => {
+                const total = (integration[index] || 0) + (maternal[index] || 0);
+                const percentage = data.integration_percentages[index];
+                if (total <= 0 || percentage === null) return;
+
+                ctx.fillText(
+                    percentage + '%',
+                    x.getPixelForValue(index),
+                    y.getPixelForValue(total) - 6
+                );
+            });
+
+            ctx.restore();
+        }
+    };
+
+    new Chart(document.getElementById('nutritionChart'), {
+
+        type: 'bar',
+
+        data: {
+            labels: data.labels,
+
+            datasets: [
+
+                {
+                    label: 'Integrazione',
+                    data: data.integration,
+                    backgroundColor: '#3498db',
+                    borderRadius: {topLeft: 0, topRight: 0},
+                    stack: 'consumato'
+                },
+
+                {
+                    label: 'Latte materno',
+                    data: data.maternal,
+                    backgroundColor: '#e67e22',
+                    borderRadius: {topLeft: 5, topRight: 5},
+                    stack: 'consumato'
+                }
+
+            ]
+        },
+
+        plugins: [integrationPercentLabels],
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            interaction: {
+                mode: 'index',
+                intersect: false
+            },
+
+            plugins: {
+
+                legend: {
+                    position: 'bottom',
+
+                    labels: {
+                        usePointStyle: true,
+                        pointStyle: 'circle',
+                        padding: 22,
+                        color: '#596579',
+                        font: {
+                            size: 12
+                        }
+                    }
+                },
+
+                tooltip: {
+
+                    backgroundColor: '#263445',
+                    titleFont: {
+                        size: 13
+                    },
+                    bodyFont: {
+                        size: 13
+                    },
+                    padding: 12,
+                    cornerRadius: 8,
+
+                    callbacks: {
+
+                        label: function(context) {
+                            if (context.raw === null) return null;
+                            return context.dataset.label + ': ' +
+                                formatter.format(context.raw) + ' ml';
+                        }
+
+                    }
+                }
+
+            },
+
+            scales: {
+
+                x: {
+                    stacked: true,
+                    grid: {display: false},
+
+                    ticks: {
+                        color: '#8995a5',
+                        maxTicksLimit: 12,
+                        maxRotation: 0,
+                        minRotation: 0
+                    }
+                },
+
+                y: {
+                    stacked: true,
+                    type: 'linear',
+                    position: 'left',
+                    grace: '18%',
+
+                    title: {
+                        display: true,
+                        text: 'Quantità (ml)',
+                        color: '#8995a5'
+                    },
+
+                    ticks: {
+                        color: '#8995a5',
+
+                        callback: function(value) {
+                            return formatter.format(value);
+                        }
+                    },
+
+                    grid: {
+                        color: '#edf0f4',
+                        drawBorder: false
+                    }
+                }
+
+            }
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
