@@ -48,6 +48,29 @@
             font-size: 14px;
         }
 
+        .range-filter {
+            display: flex;
+            gap: 8px;
+            margin: 0 0 18px;
+        }
+
+        .range-filter button {
+            border: 1px solid #dce2e9;
+            border-radius: 20px;
+            padding: 7px 14px;
+            background: #fff;
+            color: #596579;
+            font: inherit;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .range-filter button[aria-pressed="true"] {
+            border-color: #3498db;
+            background: #3498db;
+            color: #fff;
+        }
+
         .chart-wrapper {
             position: relative;
             height: 430px;
@@ -78,6 +101,12 @@
         <p>Integrazione e latte materno stimato</p>
     </div>
 
+    <div class="range-filter" role="group" aria-label="Intervallo giorni">
+        <button type="button" data-days="7" aria-pressed="false">7 giorni</button>
+        <button type="button" data-days="14" aria-pressed="true">14 giorni</button>
+        <button type="button" data-days="all" aria-pressed="false">Tutti i giorni</button>
+    </div>
+
     <div class="chart-wrapper">
         <canvas id="nutritionChart"></canvas>
     </div>
@@ -91,18 +120,18 @@
         maximumFractionDigits: 0
     });
 
-    new Chart(document.getElementById('nutritionChart'), {
+    const chart = new Chart(document.getElementById('nutritionChart'), {
 
         type: 'bar',
 
         data: {
-            labels: data.labels,
+            labels: [],
 
             datasets: [
 
                 {
                     label: 'Integrazione',
-                    data: data.integration,
+                    data: [],
                     backgroundColor: '#3498db',
                     borderRadius: {topLeft: 0, topRight: 0},
                     stack: 'consumato'
@@ -110,7 +139,7 @@
 
                 {
                     label: 'Latte materno',
-                    data: data.maternal,
+                    data: [],
                     backgroundColor: '#e67e22',
                     borderRadius: {topLeft: 5, topRight: 5},
                     stack: 'consumato'
@@ -163,7 +192,7 @@
                             if (context.raw === null) return null;
                             const quantity = formatter.format(context.raw) + ' ml';
                             if (context.datasetIndex === 0) {
-                                const percentage = data.integration_percentages[context.dataIndex];
+                                const percentage = data.integration_percentages[visibleIndices[context.dataIndex]];
                                 return 'Integrazione: ' + quantity +
                                     (percentage === null ? '' : ', ' + percentage + '%');
                             }
@@ -219,6 +248,28 @@
         }
 
     });
+
+    let visibleIndices = [];
+
+    function showDays(days) {
+        visibleIndices = days === 'all'
+            ? data.labels.map((_, index) => index)
+            : data.labels.map((_, index) => index).slice(-Number(days));
+
+        chart.data.labels = visibleIndices.map(index => data.labels[index]);
+        chart.data.datasets[0].data = visibleIndices.map(index => data.integration[index]);
+        chart.data.datasets[1].data = visibleIndices.map(index => data.maternal[index]);
+        chart.update();
+
+        document.querySelectorAll('.range-filter button').forEach(button => {
+            button.setAttribute('aria-pressed', String(button.dataset.days === String(days)));
+        });
+    }
+
+    document.querySelectorAll('.range-filter button').forEach(button => {
+        button.addEventListener('click', () => showDays(button.dataset.days));
+    });
+    showDays(14);
 
 </script>
 
