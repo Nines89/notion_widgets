@@ -135,7 +135,6 @@
             : value + data.maternal[index]
     );
     const totalAverage = movingAverage(total);
-    const maternalAverage = movingAverage(data.maternal);
 
     const chart = new Chart(document.getElementById('nutritionChart'), {
 
@@ -168,23 +167,10 @@
                     data: [],
                     borderColor: '#263445',
                     backgroundColor: '#263445',
-                    borderWidth: 2.5,
-                    pointRadius: 0,
-                    pointHitRadius: 8,
-                    tension: 0.25,
-                    spanGaps: false
-                },
-
-                {
-                    type: 'line',
-                    label: 'Media 7 gg · latte materno',
-                    data: [],
-                    borderColor: '#27ae60',
-                    backgroundColor: '#27ae60',
-                    borderWidth: 2,
-                    borderDash: [6, 4],
-                    pointRadius: 0,
-                    pointHitRadius: 8,
+                    borderWidth: 3,
+                    pointRadius: 2.5,
+                    pointHoverRadius: 5,
+                    pointHitRadius: 10,
                     tension: 0.25,
                     spanGaps: false
                 }
@@ -307,7 +293,6 @@
         chart.data.datasets[0].data = visibleIndices.map(index => data.integration[index]);
         chart.data.datasets[1].data = visibleIndices.map(index => data.maternal[index]);
         chart.data.datasets[2].data = visibleIndices.map(index => totalAverage[index]);
-        chart.data.datasets[3].data = visibleIndices.map(index => maternalAverage[index]);
         chart.update();
 
         document.querySelectorAll('.range-filter button').forEach(button => {
