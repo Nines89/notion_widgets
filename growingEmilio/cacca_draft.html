@@ -104,7 +104,7 @@
         .key { display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 11px; }
         .key-item { display: inline-flex; align-items: center; gap: 6px; }
         .key-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
-        .key-dot.special { background: var(--accent-soft); }
+        .key-drop { width: 12px; height: 16px; overflow: visible; }
         .range-filter {
             display: inline-flex;
             gap: 3px;
@@ -175,7 +175,15 @@
         <h2 class="chart-title">Un punto per ogni evacuazione</h2>
         <div class="key" aria-label="Legenda">
             <span class="key-item"><i class="key-dot"></i>Evacuazione</span>
-            <span class="key-item"><i class="key-dot special"></i>Clistere segnato</span>
+            <span class="key-item">
+                <svg class="key-drop" viewBox="0 0 24 32" aria-hidden="true">
+                    <path d="M12 2C10 7 3 14 3 20a9 9 0 0 0 18 0c0-6-7-13-9-18Z"
+                          fill="#78b6c8" stroke="#fffdfa" stroke-width="2" />
+                    <path d="M7 21c.2 2.4 1.8 4 4 4" fill="none" stroke="#d8f0f3"
+                          stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                Clistere segnato
+            </span>
         </div>
     </div>
     <nav class="range-filter" role="group" aria-label="Intervallo giorni">
@@ -205,6 +213,13 @@
         month: 'short'
     });
     const visibleDays = [];
+    const dropIcon = new Image();
+    dropIcon.src = 'data:image/svg+xml,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="32" viewBox="0 0 24 32">' +
+        '<path d="M12 2C10 7 3 14 3 20a9 9 0 0 0 18 0c0-6-7-13-9-18Z" fill="#78b6c8" stroke="#fffdfa" stroke-width="2"/>' +
+        '<path d="M7 21c.2 2.4 1.8 4 4 4" fill="none" stroke="#d8f0f3" stroke-width="1.7" stroke-linecap="round"/>' +
+        '</svg>'
+    );
     const chart = new Chart(document.getElementById('caccaChart'), {
         type: 'scatter',
         data: { labels: [], datasets: [{
@@ -221,7 +236,7 @@
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            layout: { padding: { top: 20, right: 12, bottom: 3, left: 12 } },
+            layout: { padding: { top: 20, right: 34, bottom: 3, left: 12 } },
             animation: { duration: 550, easing: 'easeOutQuart' },
             interaction: { mode: 'nearest', axis: 'xy', intersect: false },
             plugins: {
@@ -273,8 +288,25 @@
                     border: { display: false }
                 }
             }
-        }
+        },
+        plugins: [{
+            id: 'perettaDropMarkers',
+            afterDatasetsDraw(chartInstance) {
+                if (!dropIcon.complete || !dropIcon.naturalWidth) return;
+                const points = chartInstance.getDatasetMeta(0).data;
+                const events = chartInstance.data.datasets[0].data;
+                const context = chartInstance.ctx;
+                context.save();
+                points.forEach((point, index) => {
+                    if (!events[index].peretta) return;
+                    const position = point.getProps(['x', 'y'], true);
+                    context.drawImage(dropIcon, position.x + 12, position.y - 12, 14, 19);
+                });
+                context.restore();
+            }
+        }]
     });
+    dropIcon.onload = () => chart.update('none');
 
     function showDays(days) {
         const count = days === 'all' ? data.labels.length : Number(days);
@@ -283,8 +315,7 @@
         chart.data.datasets[0].data = data.events
             .filter(event => visibleDays.includes(event.date))
             .map(event => ({ ...event, x: event.date, y: event.y }));
-        chart.data.datasets[0].backgroundColor = chart.data.datasets[0].data.map(event =>
-            event.peretta ? '#d78c68' : '#905444');
+        chart.data.datasets[0].backgroundColor = '#905444';
         chart.update();
         document.querySelectorAll('.range-filter button').forEach(button => {
             button.setAttribute('aria-pressed', String(button.dataset.days === String(days)));
