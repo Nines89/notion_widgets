@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <title>Monitoraggio evacuazioni</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 30px 20px;
+            background: #f4f6f9;
+            color: #263445;
+            font-family: Arial, sans-serif;
+        }
+        .container {
+            width: 100%;
+            max-width: 1050px;
+            margin: auto;
+            padding: 28px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, .06);
+        }
+        .header { margin-bottom: 20px; }
+        .header h1 { margin: 0 0 8px; font-size: 23px; font-weight: 600; }
+        .header p { margin: 0; color: #8995a5; font-size: 14px; }
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin: 22px 0;
+        }
+        .metric {
+            padding: 15px 17px;
+            border: 1px solid #edf0f4;
+            border-radius: 12px;
+        }
+        .metric strong { display: block; font-size: 22px; color: #80543d; }
+        .metric span { display: block; margin-top: 5px; color: #8995a5; font-size: 12px; }
+        .range-filter { display: flex; gap: 8px; margin: 0 0 18px; }
+        .range-filter button {
+            padding: 7px 14px;
+            border: 1px solid #dce2e9;
+            border-radius: 20px;
+            background: #fff;
+            color: #596579;
+            font: inherit;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .range-filter button[aria-pressed="true"] {
+            border-color: #9a6a4f;
+            background: #9a6a4f;
+            color: white;
+        }
+        .chart-wrapper { position: relative; height: 390px; }
+        .footnote { margin: 16px 0 0; color: #8995a5; font-size: 12px; line-height: 1.5; }
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .container { padding: 16px; }
+            .summary { gap: 8px; }
+            .metric { padding: 12px 10px; }
+            .metric strong { font-size: 19px; }
+            .metric span { font-size: 11px; }
+            .chart-wrapper { height: 320px; }
+        }
+    </style>
+</head>
+<body>
+<main class="container">
+    <header class="header">
+        <h1>Evacuazioni</h1>
+        <p>Registrazioni giornaliere e annotazioni disponibili</p>
+    </header>
+
+    <section class="summary" aria-label="Riepilogo">
+        <div class="metric"><strong id="total">0</strong><span>registrazioni</span></div>
+        <div class="metric"><strong id="activeDays">0</strong><span>giorni con registrazioni</span></div>
+        <div class="metric"><strong id="perettaDays">0</strong><span>giorni con clistere segnato</span></div>
+    </section>
+
+    <nav class="range-filter" role="group" aria-label="Intervallo giorni">
+        <button type="button" data-days="7" aria-pressed="false">7 giorni</button>
+        <button type="button" data-days="14" aria-pressed="true">14 giorni</button>
+        <button type="button" data-days="all" aria-pressed="false">Tutto</button>
+    </nav>
+
+    <div class="chart-wrapper"><canvas id="caccaChart"></canvas></div>
+    <p class="footnote">
+        La data dell'evento viene presa da “Data-di-cacca”; se manca, si usa
+        “Final Data” e poi l'orario di invio. I colori verranno mostrati nei
+        dettagli quando saranno compilati nel database.
+    </p>
+</main>
+
+<script>
+    const data = {"labels": ["2026-12-20", "2026-12-21", "2026-12-22", "2026-12-25", "2026-12-26", "2026-12-28", "2026-12-30", "2027-01-01"], "counts": [1, 1, 1, 2, 1, 1, 1, 1], "peretta": [true, false, false, true, false, false, false, false], "colors": [[], [], [], [], [], [], [], []], "total": 9, "days_with_entries": 8, "days_with_peretta": 2, "days_with_color": 0};
+    document.getElementById('total').textContent = data.total;
+    document.getElementById('activeDays').textContent = data.days_with_entries;
+    document.getElementById('perettaDays').textContent = data.days_with_peretta;
+
+    const visibleIndices = [];
+    const chart = new Chart(document.getElementById('caccaChart'), {
+        type: 'bar',
+        data: { labels: [], datasets: [{
+            label: 'Evacuazioni registrate',
+            data: [],
+            backgroundColor: [],
+            borderRadius: 6,
+            maxBarThickness: 34
+        }] },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#263445',
+                    padding: 12,
+                    callbacks: {
+                        title: items => data.labels[visibleIndices[items[0].dataIndex]],
+                        label: context => 'Registrazioni: ' + context.raw,
+                        afterBody: items => {
+                            const index = visibleIndices[items[0].dataIndex];
+                            const details = [];
+                            if (data.peretta[index]) details.push('Clistere segnato');
+                            if (data.colors[index].length) {
+                                details.push('Colore: ' + data.colors[index].join(', '));
+                            }
+                            return details;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#8995a5', maxTicksLimit: 12, maxRotation: 0 }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0, color: '#8995a5' },
+                    title: { display: true, text: 'Registrazioni', color: '#8995a5' },
+                    grid: { color: '#edf0f4' }
+                }
+            }
+        }
+    });
+
+    function showDays(days) {
+        const count = days === 'all' ? data.labels.length : Number(days);
+        visibleIndices.splice(0, visibleIndices.length,
+            ...data.labels.map((_, index) => index).slice(-count));
+        chart.data.labels = visibleIndices.map(index => data.labels[index].slice(5));
+        chart.data.datasets[0].data = visibleIndices.map(index => data.counts[index]);
+        chart.data.datasets[0].backgroundColor = visibleIndices.map(index =>
+            data.peretta[index] ? '#c27b57' : '#9a6a4f');
+        chart.update();
+        document.querySelectorAll('.range-filter button').forEach(button => {
+            button.setAttribute('aria-pressed', String(button.dataset.days === String(days)));
+        });
+    }
+
+    document.querySelectorAll('.range-filter button').forEach(button => {
+        button.addEventListener('click', () => showDays(button.dataset.days));
+    });
+    showDays(14);
+</script>
+</body>
+</html>
