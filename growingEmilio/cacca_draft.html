@@ -203,7 +203,7 @@
 </main>
 
 <script>
-    const data = {"labels": ["2026-12-20", "2026-12-21", "2026-12-22", "2026-12-25", "2026-12-26", "2026-12-28", "2026-12-30", "2027-01-01", "2027-01-02"], "events": [{"date": "2026-12-20", "time": "17:00", "timestamp": "2026-12-20T17:00:00+01:00", "peretta": true, "colors": [], "point_color": "#905444", "point_border_color": "#fffdfa", "order": 1, "y": 1.0}, {"date": "2026-12-21", "time": "00:00", "timestamp": "2026-12-21T00:00:00+01:00", "peretta": false, "colors": [], "point_color": "#905444", "point_border_color": "#fffdfa", "order": 1, "y": 1.0}, {"date": "2026-12-22", "time": "00:00", "timestamp": "2026-12-22T00:00:00+01:00", "peretta": false, "colors": [], "point_color": "#905444", "point_border_color": "#fffdfa", "order": 1, "y": 1.0}, {"date": "2026-12-25", "time": "09:00", "timestamp": "2026-12-25T09:00:00+01:00", "peretta": true, "colors": [], "point_color": "#905444", "point_border_color": "#fffdfa", "order": 1, "y": 0.9}, {"date": "2026-12-25", "time": "14:00", "timestamp": "2026-12-25T14:00:00+01:00", "peretta": true, "colors": [], "point_color": "#905444", "point_border_color": "#fffdfa", "order": 2, "y": 1.1}, {"date": "2026-12-26", "time": "11:00", "timestamp": "2026-12-26T11:00:00+01:00", "peretta": false, "colors": [], "point_color": "#905444", "point_border_color": "#fffdfa", "order": 1, "y": 1.0}, {"date": "2026-12-28", "time": "09:00", "timestamp": "2026-12-28T09:00:00+01:00", "peretta": false, "colors": [], "point_color": "#905444", "point_border_color": "#fffdfa", "order": 1, "y": 1.0}, {"date": "2026-12-30", "time": "16:00", "timestamp": "2026-12-30T16:00:00+01:00", "peretta": false, "colors": [], "point_color": "#905444", "point_border_color": "#fffdfa", "order": 1, "y": 1.0}, {"date": "2027-01-01", "time": "16:26", "timestamp": "2027-01-01T16:26:00+00:00", "peretta": false, "colors": [], "point_color": "#905444", "point_border_color": "#fffdfa", "order": 1, "y": 1.0}, {"date": "2027-01-02", "time": "11:00", "timestamp": "2027-01-02T11:00:00+00:00", "peretta": true, "colors": ["Verde militare"], "point_color": "#737744", "point_border_color": "#fffdfa", "order": 1, "y": 1.0}], "total": 10, "days_with_entries": 9, "days_with_peretta": 3, "days_with_color": 1};
+    const data = {"labels": ["2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01"], "events": [{"date": "2026-12-20", "time": "17:00", "timestamp": "2026-12-20T17:00:00+01:00", "x": 1797782400000, "peretta": true, "colors": [], "point_color": "#905444", "point_border_color": "#fffdfa", "order": 1, "y": 1.0}, {"date": "2026-12-21", "time": "00:00", "timestamp": "2026-12-21T00:00:00+01:00", "x": 1797807600000, "peretta": false, "colors": [], "point_color": "#905444", "point_border_color": "#fffdfa", "order": 1, "y": 1.0}, {"date": "2026-12-22", "time": "00:00", "timestamp": "2026-12-22T00:00:00+01:00", "x": 1797894000000, "peretta": false, "colors": [], "point_color": "#905444", "point_border_color": "#fffdfa", "order": 1, "y": 1.0}, {"date": "2026-12-25", "time": "09:00", "timestamp": "2026-12-25T09:00:00+01:00", "x": 1798185600000, "peretta": true, "colors": [], "point_color": "#905444", "point_border_color": "#fffdfa", "order": 1, "y": 0.9}, {"date": "2026-12-25", "time": "14:00", "timestamp": "2026-12-25T14:00:00+01:00", "x": 1798203600000, "peretta": true, "colors": [], "point_color": "#905444", "point_border_color": "#fffdfa", "order": 2, "y": 1.1}, {"date": "2026-12-26", "time": "11:00", "timestamp": "2026-12-26T11:00:00+01:00", "x": 1798279200000, "peretta": false, "colors": [], "point_color": "#905444", "point_border_color": "#fffdfa", "order": 1, "y": 1.0}, {"date": "2026-12-28", "time": "09:00", "timestamp": "2026-12-28T09:00:00+01:00", "x": 1798444800000, "peretta": false, "colors": [], "point_color": "#905444", "point_border_color": "#fffdfa", "order": 1, "y": 1.0}, {"date": "2026-12-30", "time": "16:00", "timestamp": "2026-12-30T16:00:00+01:00", "x": 1798642800000, "peretta": false, "colors": [], "point_color": "#905444", "point_border_color": "#fffdfa", "order": 1, "y": 1.0}, {"date": "2027-01-01", "time": "16:26", "timestamp": "2027-01-01T16:26:00+00:00", "x": 1798820760000, "peretta": false, "colors": [], "point_color": "#905444", "point_border_color": "#fffdfa", "order": 1, "y": 1.0}], "total": 9, "days_with_entries": 8, "days_with_peretta": 2, "days_with_color": 0};
     document.getElementById('total').textContent = data.total;
     document.getElementById('activeDays').textContent = data.days_with_entries;
     document.getElementById('perettaDays').textContent = data.days_with_peretta;
@@ -212,6 +212,11 @@
         day: 'numeric',
         month: 'short'
     });
+    const formatTimestamp = timestamp => new Intl.DateTimeFormat('it-IT', {
+        day: 'numeric',
+        month: 'short',
+        timeZone: 'Europe/Rome'
+    }).format(new Date(timestamp));
     const visibleDays = [];
     const dropIcon = new Image();
     dropIcon.src = 'data:image/svg+xml,' + encodeURIComponent(
@@ -266,7 +271,7 @@
             },
             scales: {
                 x: {
-                    type: 'category',
+                    type: 'linear',
                     grid: { display: false, drawTicks: false },
                     border: { display: false },
                     ticks: {
@@ -275,9 +280,7 @@
                         maxRotation: 0,
                         padding: 14,
                         font: { size: 11, weight: '500' },
-                        callback: function(value) {
-                            return formatDay(this.getLabelForValue(value));
-                        }
+                        callback: value => formatTimestamp(Number(value))
                     }
                 },
                 y: {
@@ -311,10 +314,13 @@
     function showDays(days) {
         const count = days === 'all' ? data.labels.length : Number(days);
         visibleDays.splice(0, visibleDays.length, ...data.labels.slice(-count));
-        chart.data.labels = visibleDays;
         chart.data.datasets[0].data = data.events
             .filter(event => visibleDays.includes(event.date))
-            .map(event => ({ ...event, x: event.date, y: event.y }));
+            .map(event => ({ ...event, x: event.x, y: event.y }));
+        if (visibleDays.length) {
+            chart.options.scales.x.min = Date.parse(visibleDays[0] + 'T00:00:00Z') - 12 * 60 * 60 * 1000;
+            chart.options.scales.x.max = Date.parse(visibleDays[visibleDays.length - 1] + 'T23:59:59Z') + 12 * 60 * 60 * 1000;
+        }
         chart.data.datasets[0].backgroundColor = chart.data.datasets[0].data.map(
             event => event.point_color
         );
