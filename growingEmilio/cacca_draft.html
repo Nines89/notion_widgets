@@ -89,6 +89,8 @@
 
     <div class="chart-wrapper"><canvas id="caccaChart"></canvas></div>
     <p class="footnote">
+        Un punto rappresenta una singola evacuazione; la posizione verticale indica
+        l'ordine degli eventi nella stessa giornata.<br>
         La data dell'evento viene presa da “Data-di-cacca”; se manca, si usa
         “Final Data” e poi l'orario di invio. I colori verranno mostrati nei
         dettagli quando saranno compilati nel database.
@@ -96,20 +98,23 @@
 </main>
 
 <script>
-    const data = {"labels": ["2026-12-20", "2026-12-21", "2026-12-22", "2026-12-25", "2026-12-26", "2026-12-28", "2026-12-30", "2027-01-01"], "counts": [1, 1, 1, 2, 1, 1, 1, 1], "peretta": [true, false, false, true, false, false, false, false], "colors": [[], [], [], [], [], [], [], []], "total": 9, "days_with_entries": 8, "days_with_peretta": 2, "days_with_color": 0};
+    const data = {"labels": ["2026-12-20", "2026-12-21", "2026-12-22", "2026-12-25", "2026-12-26", "2026-12-28", "2026-12-30", "2027-01-01"], "events": [{"date": "2026-12-20", "time": "17:00", "timestamp": "2026-12-20T17:00:00+01:00", "peretta": true, "colors": [], "order": 1}, {"date": "2026-12-21", "time": "00:00", "timestamp": "2026-12-21T00:00:00+01:00", "peretta": false, "colors": [], "order": 1}, {"date": "2026-12-22", "time": "00:00", "timestamp": "2026-12-22T00:00:00+01:00", "peretta": false, "colors": [], "order": 1}, {"date": "2026-12-25", "time": "09:00", "timestamp": "2026-12-25T09:00:00+01:00", "peretta": true, "colors": [], "order": 1}, {"date": "2026-12-25", "time": "14:00", "timestamp": "2026-12-25T14:00:00+01:00", "peretta": true, "colors": [], "order": 2}, {"date": "2026-12-26", "time": "11:00", "timestamp": "2026-12-26T11:00:00+01:00", "peretta": false, "colors": [], "order": 1}, {"date": "2026-12-28", "time": "09:00", "timestamp": "2026-12-28T09:00:00+01:00", "peretta": false, "colors": [], "order": 1}, {"date": "2026-12-30", "time": "16:00", "timestamp": "2026-12-30T16:00:00+01:00", "peretta": false, "colors": [], "order": 1}, {"date": "2027-01-01", "time": "16:26", "timestamp": "2027-01-01T16:26:00+00:00", "peretta": false, "colors": [], "order": 1}], "total": 9, "days_with_entries": 8, "days_with_peretta": 2, "days_with_color": 0};
     document.getElementById('total').textContent = data.total;
     document.getElementById('activeDays').textContent = data.days_with_entries;
     document.getElementById('perettaDays').textContent = data.days_with_peretta;
 
-    const visibleIndices = [];
+    const visibleDays = [];
     const chart = new Chart(document.getElementById('caccaChart'), {
-        type: 'bar',
+        type: 'scatter',
         data: { labels: [], datasets: [{
-            label: 'Evacuazioni registrate',
+            label: 'Evacuazione',
             data: [],
             backgroundColor: [],
-            borderRadius: 6,
-            maxBarThickness: 34
+            borderColor: '#ffffff',
+            borderWidth: 1.5,
+            pointRadius: 6,
+            pointHoverRadius: 9,
+            pointHitRadius: 12
         }] },
         options: {
             responsive: true,
@@ -121,15 +126,16 @@
                     backgroundColor: '#263445',
                     padding: 12,
                     callbacks: {
-                        title: items => data.labels[visibleIndices[items[0].dataIndex]],
-                        label: context => 'Registrazioni: ' + context.raw,
+                        title: items => {
+                            const event = items[0].raw;
+                            return event.date + ' · ' + event.time;
+                        },
+                        label: context => 'Evacuazione n. ' + context.raw.order + ' della giornata',
                         afterBody: items => {
-                            const index = visibleIndices[items[0].dataIndex];
+                            const event = items[0].raw;
                             const details = [];
-                            if (data.peretta[index]) details.push('Clistere segnato');
-                            if (data.colors[index].length) {
-                                details.push('Colore: ' + data.colors[index].join(', '));
-                            }
+                            if (event.peretta) details.push('Clistere segnato');
+                            if (event.colors.length) details.push('Colore: ' + event.colors.join(', '));
                             return details;
                         }
                     }
@@ -137,13 +143,14 @@
             },
             scales: {
                 x: {
+                    type: 'category',
                     grid: { display: false },
                     ticks: { color: '#8995a5', maxTicksLimit: 12, maxRotation: 0 }
                 },
                 y: {
                     beginAtZero: true,
                     ticks: { precision: 0, color: '#8995a5' },
-                    title: { display: true, text: 'Registrazioni', color: '#8995a5' },
+                    title: { display: true, text: 'Ordine nella giornata', color: '#8995a5' },
                     grid: { color: '#edf0f4' }
                 }
             }
@@ -152,12 +159,13 @@
 
     function showDays(days) {
         const count = days === 'all' ? data.labels.length : Number(days);
-        visibleIndices.splice(0, visibleIndices.length,
-            ...data.labels.map((_, index) => index).slice(-count));
-        chart.data.labels = visibleIndices.map(index => data.labels[index].slice(5));
-        chart.data.datasets[0].data = visibleIndices.map(index => data.counts[index]);
-        chart.data.datasets[0].backgroundColor = visibleIndices.map(index =>
-            data.peretta[index] ? '#c27b57' : '#9a6a4f');
+        visibleDays.splice(0, visibleDays.length, ...data.labels.slice(-count));
+        chart.data.labels = visibleDays.map(day => day.slice(5));
+        chart.data.datasets[0].data = data.events
+            .filter(event => visibleDays.includes(event.date))
+            .map(event => ({ ...event, x: event.date.slice(5), y: event.order }));
+        chart.data.datasets[0].backgroundColor = chart.data.datasets[0].data.map(event =>
+            event.peretta ? '#c27b57' : '#9a6a4f');
         chart.update();
         document.querySelectorAll('.range-filter button').forEach(button => {
             button.setAttribute('aria-pressed', String(button.dataset.days === String(days)));
